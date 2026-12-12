@@ -1,8 +1,12 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.adarkilic365.twa",
-        "sha256_cert_fingerprints": ["5C:7C:F8:9D:7E:4C:80:FB:43:8F:93:8C:74:E1:F8:63:D5:61:E0:F5:E1:63:BA:22:FF:0E:CB:67:AC:53:2B:3D"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.adarkilic365.twa",
+      "sha256_cert_fingerprints": [
+        "5C:7C:F8:9D:7E:4C:80:FB:43:8F:93:8C:74:E1:F8:63:D5:61:E0:F5:E1:63:BA:22:FF:0E:CB:67:AC:53:2B:3D"
+      ]
+    }
+  }
+]
