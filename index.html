@@ -2,275 +2,340 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111111" />
   <title>Refleks Defteri</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#111111" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" type="image/png" href="./launchericon-192x192.png" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #111111;
+      --card: #1a1a1a;
+      --border: #2c2c2c;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --red: #dc2626;
+      --green: #16a34a;
+      --amber: #f59e0b;
+      --blue: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     body {
       margin: 0;
-      background: #111;
-      color: #f5f5f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.3px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #222222;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #2b2b2b;
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    /* Klasik Refleks Alanı */
+    .reflex-pad {
+      height: 240px;
+      border-radius: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      text-align: center;
       padding: 20px;
-      gap: 18px;
+      cursor: pointer;
+      background: #222222;
+      border: 2px solid #333333;
+      transition: background 0.1s;
     }
-    .panel {
+
+    .reflex-pad.waiting {
+      background: var(--red);
+      border-color: #ef4444;
+    }
+
+    .reflex-pad.ready {
+      background: var(--green);
+      border-color: #22c55e;
+    }
+
+    .reflex-pad.early {
+      background: #b45309;
+      border-color: var(--amber);
+    }
+
+    .pad-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .pad-sub {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Hedef Saniye Modu */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
       width: 100%;
-      max-width: 540px;
-      background: #1b1b1b;
-      border: 1px solid #2d2d2d;
-      border-radius: 14px;
-      padding: 18px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #363636;
+      background: #111111;
+      color: #ffffff;
+      font-size: 16px;
+      user-select: text;
     }
-    .top {
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #141414;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .timer-display {
+      font-size: 48px;
+      font-weight: 800;
+      text-align: center;
+      padding: 18px 0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+
+    .timer-display.hidden-mode {
+      color: var(--amber);
+      letter-spacing: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button.action-btn {
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-start {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-stop {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-stop:disabled,
+    .btn-start:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #141414;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* Defter / Skor Kayıtları */
+    .scores-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .scores-header h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid #3a3a3a;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .score-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .score-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .badge {
-      font-size: 13px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #262626;
-      border: 1px solid #3a3a3a;
-    }
-    #arena {
-      width: 100%;
-      height: 240px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-      user-select: none;
-      background: #263238;
-      border: 2px solid #37474f;
-      transition: background 0.12s ease;
-      padding: 16px;
-    }
-    #arena.wait { background: #4a1c1c; border-color: #7f2a2a; }
-    #arena.go { background: #164a2a; border-color: #247a45; }
-    #arena h2 { margin: 0 0 6px; font-size: 24px; }
-    #arena p { margin: 0; opacity: 0.85; font-size: 14px; }
-    .row {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    input, button {
+      background: #141414;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #3a3a3a;
-      padding: 10px 14px;
-      font-size: 14px;
+      font-size: 13px;
     }
-    input {
-      flex: 1;
-      background: #121212;
-      color: #fff;
-    }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border-color: #3b82f6;
-      cursor: pointer;
+
+    .score-mode {
       font-weight: 600;
+      color: #e5e7eb;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #2b2b2b; }
-    .msg { font-size: 13px; margin-top: 10px; min-height: 18px; color: #cbd5e1; }
+
+    .score-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .score-val {
+      font-weight: 700;
+      color: #4ade80;
+    }
   </style>
 </head>
 <body>
-  <div class="panel">
-    <div class="top">
-      <strong>Refleks Defteri</strong>
-      <span id="connStatus" class="badge">bağ: kontrol ediliyor</span>
-    </div>
-
-    <div id="arena" role="button" tabindex="0">
-      <h2 id="arenaTitle">Başlamak için tıkla</h2>
-      <p id="arenaSub">Yeşil olunca en hızlı şekilde tıkla. Kırmızı/bekleme anında erken basma.</p>
-    </div>
-
-    <div class="row">
-      <input id="playerName" type="text" maxlength="24" placeholder="Oyuncu adı (ör. Ahmet)" />
-      <button id="saveBtn" disabled>Skoru Kaydet</button>
-    </div>
-    <div id="statusMsg" class="msg"></div>
-  </div>
-
-  <div class="panel">
-    <strong>Sıralama (En Hızlı Refleksler)</strong>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Oyuncu</th>
-          <th>Süre (ms)</th>
-        </tr>
-      </thead>
-      <tbody id="scoresBody">
-        <tr><td colspan="3">Yükleniyor...</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://hhhkqtditupjtxrdmgnm.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_3iFubvrCBiuTxm3ZQbYqrg_g3NJVHjX";
-
-    const connStatus = document.getElementById("connStatus");
-    const arena = document.getElementById("arena");
-    const arenaTitle = document.getElementById("arenaTitle");
-    const arenaSub = document.getElementById("arenaSub");
-    const playerName = document.getElementById("playerName");
-    const saveBtn = document.getElementById("saveBtn");
-    const statusMsg = document.getElementById("statusMsg");
-    const scoresBody = document.getElementById("scoresBody");
-
-    let sb = null;
-    let isOnline = false;
-    let state = "idle"; // idle | wait | go | result
-    let waitTimer = null;
-    let goTime = 0;
-    let lastMs = null;
-
-    const savedName = localStorage.getItem("refleks_player_name");
-    if (savedName) playerName.value = savedName;
-
-    function setOnlineUI(online) {
-      isOnline = online;
-      connStatus.textContent = online ? "bağ: çevrimiçi" : "bağ: yerel";
-    }
-
-    async function initSupabaseAndScores() {
-      try {
-        if (!window.supabase) throw new Error("Supabase SDK yüklenemedi");
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const { data, error } = await sb
-          .from("scores")
-          .select("id, player_name, reaction_ms, created_at")
-          .order("reaction_ms", { ascending: true })
-          .limit(15);
-
-        if (error) throw error;
-        setOnlineUI(true);
-        renderScores(data || []);
-      } catch (err) {
-        setOnlineUI(false);
-        const localScores = JSON.parse(localStorage.getItem("refleks_local_scores") || "[]");
-        renderScores(localScores);
-        statusMsg.textContent = "Çevrimiçi liste alınamadı: " + err.message;
-      }
-    }
-
-    function renderScores(list) {
-      if (!list.length) {
-        scoresBody.innerHTML = '<tr><td colspan="3">Henüz skor yok.</td></tr>';
-        return;
-      }
-      scoresBody.innerHTML = list
-        .slice(0, 15)
-        .map((row, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(row.player_name || "Anonim")}</td>
-            <td>${Number(row.reaction_ms)} ms</td>
-          </tr>
-        `)
-        .join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function startRound() {
-      clearTimeout(waitTimer);
-      state = "wait";
-      lastMs = null;
-      saveBtn.disabled = true;
-      arena.className = "wait";
-      arenaTitle.textContent = "Bekle...";
-      arenaSub.textContent = "Yeşil rengi görünce tıkla.";
-      statusMsg.textContent = "";
-
-      const delay = 1000 + Math.floor(Math.random() * 2500);
-      waitTimer = setTimeout(() => {
-        state = "go";
-        goTime = performance.now();
-        arena.className = "go";
-        arenaTitle.textContent = "ŞİMDİ TIKLA!";
-        arenaSub.textContent = "Hızlı bas!";
-      }, delay);
-    }
-
-    arena.addEventListener("pointerdown", () => {
-      if (state === "idle" || state === "result") {
-        startRound();
-      } else if (state === "wait") {
-        clearTimeout(waitTimer);
-        state = "result";
-        lastMs = null;
-        saveBtn.disabled = true;
-        arena.className = "";
-        arenaTitle.textContent = "Erken bastın!";
-        arenaSub.textContent = "Yeşil olmadan tıkladın. Tekrar denemek için tıkla.";
-      } else if (state === "go") {
-        const ms = Math.max(1, Math.round(performance.now() - goTime));
-        state = "result";
-        lastMs = ms;
-        arena.className = "";
-        arenaTitle.textContent = ms + " ms";
-        arenaSub.textContent = "Skoru kaydetmek için aşağıdaki butona bas veya tekrar oynamak için tıkla.";
-        saveBtn.disabled = false;
-      }
-    });
-
-    saveBtn.addEventListener("click", async () => {
-      if (lastMs === null) return;
-      const name = (playerName.value || "").trim() || "Oyuncu";
-      localStorage.setItem("refleks_player_name", name);
-      saveBtn.disabled = true;
-
-      if (isOnline && sb) {
-        const { error } = await sb.from("scores").insert({
-          player_name: name,
-          reaction_ms: lastMs
-        });
-        if (error) {
-          statusMsg.textContent = "Kayıt hatası: " + error.message;
-          saveBtn.disabled = false;
-          return;
-        }
-        statusMsg.textContent = name + " için " + lastMs + " ms kaydedildi.";
-        await initSupabaseAndScores();
-      } else {
-        const localScores = JSON.parse(localStorage.getItem("refleks_local_scores") || "[]");
-        localScores.push({ player_name: name, reaction_ms: lastMs });
-        localScores.sort((a, b) => a.reaction_ms - b.reaction_ms);
-        localStorage.setItem("refleks_local_scores", JSON.stringify(localScores.slice(0, 15)));
-        renderScores(localScores);
-        statusMsg.textContent = "Yerel listeye " + lastMs + " ms kaydedildi.";
-      }
-    });
-
-    initSupabaseAndScores();
-  </script>
-</body>
-</html>
+  <div class="app">
+    <header>
+      <h1>Refleks
