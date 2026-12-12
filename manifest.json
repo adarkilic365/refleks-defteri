@@ -1,0 +1,10 @@
+{
+  "name": "Refleks Defteri",
+  "short_name": "Refleks",
+  "description": "Refleks hızı ölçme ve çevrimiçi sıralama uygulaması",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111"
+}
