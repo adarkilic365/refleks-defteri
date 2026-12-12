@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refleks Defteri</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #141413;
+      color: #eceae4;
+      font-family: "Courier New", Courier, monospace;
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #34332f;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.5px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: normal;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: #9c988e;
+    }
+
+    .profile {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: #eceae4;
+      background: #1c1c1a;
+      border: 1px solid #3c3b36;
+      padding: 7px 10px;
+      border-radius: 3px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #8b867b;
+    }
+
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 12px;
+    }
+
+    .mode-btn.active {
+      background: #eceae4;
+      color: #141413;
+      border-color: #eceae4;
+    }
+
+    .pad {
+      height: 230px;
+      border: 1px solid #3c3b36;
+      background: #1c1c1a;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pad.wait {
+      background: #2b1616;
+      border-color: #6e2b2b;
+    }
+
+    .pad.trap {
+      background: #2b2412;
+      border-color: #786222;
+    }
+
+    .pad.go {
+      background: #14291b;
+      border-color: #2f7a47;
+    }
+
+    .pad.result {
+      background: #16202c;
+      border-color: #345880;
+    }
+
+    .pad-title {
+      font-size: 1.25rem;
+      margin: 0 0 6px;
+    }
+
+    .pad-note {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #b8b4aa;
+      max-width: 460px;
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .cell {
+      border: 1px solid #2b2a26;
+      background: #181816;
+      padding: 10px;
+    }
+
+    .cell span {
+      display: block;
+      font-size: 0.72rem;
+      color: #8f8b81;
+    }
+
+    .cell strong {
+      font-size: 1rem;
+      font-weight: normal;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      border: 1px solid #2b2a26;
+      background: #181816;
+      padding: 14px;
+    }
+
+    .box h2 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #b8b4aa;
+      border-bottom: 1px solid #282723;
+      padding-bottom: 6px;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 125px;
+      padding-top: 12px;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar-ms {
+      font-size: 0.68rem;
+      color: #9c988e;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: #8da68e;
+      min-height: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 6px 4px;
+      border-bottom: 1px solid #262521;
+    }
+
+    th {
+      color: #8f8b81;
+      font-weight: normal;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <h1>refleks defteri</h1>
+        <p class="sub">
+          gün: <span id="dayLabel"></span> · kimlik: <span id="idLabel"></span> · bağ: <span id="netStatus">yerel</span>
+        </p>
+      </div>
+
+      <div class="profile">
+        <input id="nameInput" type="text" maxlength="16" placeholder="adın" />
+        <select id="countryInput">
+          <option value="TR">Türkiye</option>
+          <option value="DE">Almanya</option>
+          <option value="US">ABD</option>
+          <option value="JP">Japonya</option>
+          <option value="GB">Birleşik Krallık</option>
+        </select>
+        <select id="filterInput">
+          <option value="ALL">tümü</option>
+          <option value="TR">Türkiye</option>
+          <option value="DE">Almanya</option>
+          <option value="US">ABD</option>
+          <option value="JP">Japonya</option>
+          <option value="GB">Birleşik Krallık</option>
+        </select>
+        <button id="saveBtn" type="button">kaydet</button>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="mode-btn active" data-mode="klasik" type="button">klasik</button>
+      <button class="mode-btn" data-mode="tuzak" type="button">tuzaklı</button>
+      <button class="mode-btn" data-mode="seri" type="button">5'li seri</button>
+    </div>
+
+    <div id="pad" class="pad">
+      <p id="padTitle" class="pad-title">başlamak için tıkla</p>
+      <p id="padNote" class="pad-note">yeşil yanınca bas. başka sekmeye geçersen tur yanar.</p>
+    </div>
+
+    <div class="strip">
+      <div class="cell">
+        <span>son</span>
+        <strong id="statLast">-</strong>
+      </div>
+      <div class="cell">
+        <span>ortalama</span>
+        <strong id="statAvg">-</strong>
+      </div>
+      <div class="cell">
+        <span>en iyi</span>
+        <strong id="statBest">-</strong>
+      </div>
+      <div class="cell">
+        <span>bugün en iyi</span>
+        <strong id="statToday">-</strong>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="box">
+        <h2>son 8 deneme</h2>
+        <div id="bars" class="bars"></div>
+      </div>
+
+      <div class="box">
+        <h2>sıralama</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>oyuncu</th>
+              <th>ülke</th>
+              <th>ms</th>
+            </tr>
+          </thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://hhhkqtditupjtxrdmgnm.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3iFubvrCBiuTxm3ZQbYqrg_g3NJVHjX";
+
+    let sb = null;
+    try {
+      if (
+        window.supabase &&
+        SUPABASE_URL.startsWith("https://") &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_ANON_KEY.startsWith("BURAYA_")
+      ) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch {
+      sb = null;
+    }
+
+    const KEY = "refleks_defteri_v1_2";
+
+    function istanbulDay() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Istanbul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    }
+
+    function makeId() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    const today = istanbulDay();
+    document.getElementById("dayLabel").textContent = today;
+    const netStatusEl = document.getElementById("netStatus");
+
+    const starter = {
+      me: { id: makeId(), name: "emre", country: "TR" },
+      runs: [],
+      todayBest: {},
+      samplePlayers: [
+        { id: "s1", name: "kaan", country: "TR", ms: 214 },
+        { id: "s2", name: "kenji", country: "JP", ms: 196 },
+        { id: "s3", name: "lukas", country: "DE", ms: 229 },
+        { id: "s4", name: "zeynep", country: "TR", ms: 248 },
+        { id: "s5", name: "claire", country: "GB", ms: 237 }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return starter;
+        const parsed = JSON.parse(raw);
+        const id = parsed?.me?.id || makeId();
+        const name = typeof parsed?.me?.name === "string" && parsed.me.name.trim()
+          ? parsed.me.name.trim()
+          : "emre";
+        const country = parsed?.me?.country || "TR";
+        const runs = Array.isArray(parsed?.runs)
+          ? parsed.runs.filter(r => typeof r.ms === "number" && r.ms > 0)
+          : [];
+        return {
+          ...starter,
+          ...parsed,
+          me: { id, name, country },
+          runs,
+          todayBest: parsed?.todayBest && typeof parsed.todayBest === "object" ? parsed.todayBest : {}
+        };
+      } catch {
+        return starter;
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    let data = loadData();
+    saveData();
+    let cloudScores = [];
+
+    let mode = "klasik"; // klasik, tuzak, seri
+    let state = "idle"; // idle, wait, trap, go
+    let timer = null;
+    let t0 = 0;
+    let seriesList = [];
+
+    const pad = document.getElementById("pad");
+    const padTitle = document.getElementById("padTitle");
+    const padNote = document.getElementById("padNote");
+    const nameInput = document.getElementById("nameInput");
+    const countryInput = document.getElementById("countryInput");
+    const filterInput = document.getElementById("filterInput");
+
+    function paintProfile() {
+      nameInput.value = data.me.name;
+      countryInput.value = data.me.country;
+      document.getElementById("idLabel").textContent = data.me.id.slice(0, 8);
+    }
+
+    function stopTimer() {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function cancelIfHidden(msg) {
+      if (state === "idle") return;
+      stopTimer();
+      state = "idle";
+      seriesList = [];
+      t0 = 0;
+      pad.className = "pad";
+      padTitle.textContent = msg;
+      padNote.textContent = "yeniden başlamak için tıkla.";
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) cancelIfHidden("sekmeden çıktın, tur iptal");
+    });
+
+    window.addEventListener("blur", () => {
+      if (state !== "idle") cancelIfHidden("pencere odağı kayboldu");
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopTimer();
+        state = "idle";
+        seriesList = [];
+        mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        pad.className = "pad";
+        padTitle.textContent = mode === "seri" ? "5'li seri — başlamak için tıkla" : "başlamak için tıkla";
+        padNote.textContent = mode === "tuzak"
+          ? "sarı uyarıya kanma, sadece yeşilde bas."
+          : "yeşil yanınca hızlıca tıkla.";
+      });
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const cleanName = nameInput.value.trim() || "emre";
+      const cleanCountry = countryInput.value;
+      data.me.name = cleanName;
+      data.me.country = cleanCountry;
+      data.runs = data.runs.map(r =>
+        r.playerId === data.me.id ? { ...r, name: cleanName, country: cleanCountry } : r
+      );
+      saveData();
+      paintProfile();
+      render();
+    });
+
+    filterInput.addEventListener("change", renderBoard);
+
+    async function pushScoreToCloud(ms, currentMode) {
+      if (!sb) {
+        netStatusEl.textContent = "yerel";
+        return;
+      }
+      if (ms < 60 || ms > 5000) return;
+
+      const { error } = await sb.from("scores").insert({
+        player_id: data.me.id,
+        player_name: data.me.name,
+        country: data.me.country,
+        mode: currentMode,
+        reaction_ms: ms,
+        day_istanbul: today
+      });
+
+      if (error) {
+        netStatusEl.textContent = "hata";
+        return;
+      }
+      netStatusEl.textContent = "çevrimiçi";
+      await fetchCloudScores();
+    }
+
+    async function fetchCloudScores() {
+      if (!sb) {
+        netStatusEl.textContent = "yerel";
+        return;
+      }
+      const { data: rows, error } = await sb
+        .from("scores")
+        .select("player_id, player_name, country, reaction_ms, mode, day_istanbul")
+        .order("reaction_ms", { ascending: true })
+        .limit(50);
+
+      if (error) {
+        netStatusEl.textContent = "yerel";
+        return;
+      }
+
+      netStatusEl.textContent = "çevrimiçi";
+      cloudScores = Array.isArray(rows)
+        ? rows.map(r => ({
+            playerId: r.player_id,
+            name: r.player_name,
+            country: r.country,
+            ms: Number(r.reaction_ms),
+            day: r.day_istanbul,
+            mode: r.mode
+          }))
+        : [];
+      renderBoard();
+    }
+
+    function scheduleGo(allowTrap) {
+      stopTimer();
+      state = "wait";
+      t0 = 0;
+      pad.className = "pad wait";
+      const stepNum = mode === "seri" ? ` (${seriesList.length + 1}/5)` : "";
+      padTitle.textContent = "bekle" + stepNum;
+      padNote.textContent = "erken basarsan sayılmaz.";
+
+      const waitMs = 1100 + Math.random() * 1900;
+      timer = setTimeout(() => {
+        if (state !== "wait" || document.hidden) return;
+        if (allowTrap && Math.random() < 0.45) {
+          state = "trap";
+          pad.className = "pad trap";
+          padTitle.textContent = "sarı — basma";
+          padNote.textContent = "sahte sinyal, yeşili bekle.";
+          timer = setTimeout(() => {
+            if (state === "trap" && !document.hidden) openGo();
+          }, 950 + Math.random() * 850);
+        } else {
+          openGo();
+        }
+      }, waitMs);
+    }
+
+    function openGo() {
+      stopTimer();
+      state = "go";
+      pad.className = "pad go";
+      padTitle.textContent = "bas!";
+      padNote.textContent = "";
+      t0 = performance.now();
+    }
+
+    function recordScore(ms) {
+      const activeMode = mode;
+      data.runs.push({
+        playerId: data.me.id,
+        name: data.me.name,
+        country: data.me.country,
+        ms,
+        day: today,
+        mode: activeMode
+      });
+      if (!data.todayBest[today] || ms < data.todayBest[today]) {
+        data.todayBest[today] = ms;
+      }
+      saveData();
+      render();
+      pushScoreToCloud(ms, activeMode);
+    }
+
+    pad.addEventListener("click", () => {
+      if (state === "idle") {
+        seriesList = [];
+        scheduleGo(mode === "tuzak");
+        return;
+      }
+
+      if (state === "wait" || state === "trap") {
+        const reason = state === "trap" ? "tuzağa düştün" : "çok erken";
+        stopTimer();
+        state = "idle";
+        seriesList = [];
+        t0 = 0;
+        pad.className = "pad";
+        padTitle.textContent = reason;
+        padNote.textContent = "tekrar denemek için tıkla.";
+        return;
+      }
+
+      if (state === "go") {
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        stopTimer();
+        t0 = 0;
+
+        if (mode === "seri") {
+          seriesList.push(ms);
+          if (seriesList.length < 5) {
+            state = "wait";
+            pad.className = "pad result";
+            padTitle.textContent = `${ms} ms (${seriesList.length}/5)`;
+            padNote.textContent = "sıradaki tur geliyor...";
+            timer = setTimeout(() => {
+              if (!document.hidden) scheduleGo(false);
+            }, 700);
+            return;
+          }
+          const avgSeries = Math.round(seriesList.reduce((a, b) => a + b, 0) / seriesList.length);
+          seriesList = [];
+          state = "idle";
+          recordScore(avgSeries);
+          pad.className = "pad result";
+          padTitle.textContent = `${avgSeries} ms ortalama`;
+          padNote.textContent = "5 tur bitti. tekrar için tıkla.";
+          return;
+        }
+
+        state = "idle";
+        recordScore(ms);
+        pad.className = "pad result";
+        padTitle.textContent = `${ms} ms`;
+        padNote.textContent = "tekrar için tıkla.";
+      }
+    });
+
+    function myMsList() {
+      return data.runs.filter(r => r.playerId === data.me.id).map(r => r.ms);
+    }
+
+    function renderStatsAndBars() {
+      const list = myMsList();
+      document.getElementById("statLast").textContent = list.length ? `${list[list.length - 1]} ms` : "-";
+      document.getElementById("statAvg").textContent = list.length
+        ? `${Math.round(list.reduce((a, b) => a + b, 0) / list.length)} ms`
+        : "-";
+      document.getElementById("statBest").textContent = list.length ? `${Math.min(...list)} ms` : "-";
+      document.getElementById("statToday").textContent = data.todayBest[today]
+        ? `${data.todayBest[today]} ms`
+        : "-";
+
+      const bars = document.getElementById("bars");
+      bars.replaceChildren();
+      const lastEight = list.slice(-8);
+      if (!lastEight.length) {
+        const empty = document.createElement("span");
+        empty.style.color = "#8f8b81";
+        empty.style.fontSize = "0.78rem";
+        empty.textContent = "henüz deneme yok";
+        bars.appendChild(empty);
+        return;
+      }
+
+      const cap = Math.max(...lastEight, 350);
+      lastEight.forEach(val => {
+        const col = document.createElement("div");
+        col.className = "bar-col";
+
+        const lbl = document.createElement("span");
+        lbl.className = "bar-ms";
+        lbl.textContent = String(val);
+
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.height = `${Math.max(10, Math.round((val / cap) * 100))}%`;
+
+        col.append(lbl, fill);
+        bars.appendChild(col);
+      });
+    }
+
+    function renderBoard() {
+      const selected = filterInput.value;
+      const bestMap = {};
+
+      const allLiveRuns = [...cloudScores, ...data.runs];
+      allLiveRuns.forEach(r => {
+        const key = r.playerId || r.name;
+        if (!bestMap[key] || r.ms < bestMap[key].ms) {
+          bestMap[key] = r;
+        }
+      });
+
+      const basePool = sb ? Object.values(bestMap) : [...data.samplePlayers, ...Object.values(bestMap)];
+      const rows = basePool
+        .filter(item => selected === "ALL" || item.country === selected)
+        .sort((a, b) => a.ms - b.ms)
+        .slice(0, 8);
+
+      const tbody = document.getElementById("boardBody");
+      tbody.replaceChildren();
+
+      rows.forEach((row, i) => {
+        const tr = document.createElement("tr");
+
+        const tdRank = document.createElement("td");
+        tdRank.textContent = String(i + 1);
+
+        const tdName = document.createElement("td");
+        tdName.textContent = row.name;
+
+        const tdCountry = document.createElement("td");
+        tdCountry.textContent = row.country;
+
+        const tdMs = document.createElement("td");
+        tdMs.textContent = `${row.ms} ms`;
+
+        tr.append(tdRank, tdName, tdCountry, tdMs);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function render() {
+      renderStatsAndBars();
+      renderBoard();
+    }
+
+    paintProfile();
+    render();
+    fetchCloudScores();
+  </script>
+</body>
+</html>
